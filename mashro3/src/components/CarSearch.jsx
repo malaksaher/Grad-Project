@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import SearchBar from "./SearchBar";
-import BottomNav from "./BottomNav";
+import { ArrowLeft, Heart, SlidersHorizontal } from "lucide-react";
+
+import AppShell, { Container } from "./ui/AppShell";
+import { Button, Card, SectionHeading, StarRating } from "./ui/kit";
+
 import KiaEV6 from "../assets/KIA-EV6-removebg-preview.png";
 import BentlyEO1 from "../assets/BENTLY-EO1-removebg-preview.png";
 import NissaEQZ1 from "../assets/NISSAN-EQ-Z1-removebg-preview.png";
@@ -27,299 +30,138 @@ const brands = [
   { name: "Audi", img: audiLogo },
 ];
 
-const StarRating = ({ count }) => (
-  <div style={{ display: "flex", gap: 2 }}>
-    {[1, 2, 3, 4].map((i) => (
-      <svg key={i} viewBox="0 0 16 16" width="14" height="14">
-        <polygon
-          points="8,1 10,6 15,6 11,9.5 12.5,15 8,12 3.5,15 5,9.5 1,6 6,6"
-          fill={i <= count ? "#F5C842" : "#e0e0e0"}
-        />
-      </svg>
-    ))}
-  </div>
-);
-
-const SortIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="22"
-    height="22"
-    fill="none"
-    stroke="#333"
-    strokeWidth="2"
-    strokeLinecap="round"
-  >
-    <path d="M3 6h18M7 12h10M11 18h2" />
-    <path d="M16 4l2 2-2 2" />
-  </svg>
-);
-
-const FilterIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="22"
-    height="22"
-    fill="none"
-    stroke="#333"
-    strokeWidth="2"
-    strokeLinecap="round"
-  >
-    <line x1="4" y1="6" x2="20" y2="6" />
-    <line x1="4" y1="12" x2="20" y2="12" />
-    <line x1="4" y1="18" x2="20" y2="18" />
-    <circle cx="8" cy="6" r="2" fill="white" />
-    <circle cx="16" cy="12" r="2" fill="white" />
-    <circle cx="10" cy="18" r="2" fill="white" />
-  </svg>
-);
-
-const CarCard = ({ car, navigate }) => {
+function CarCard({ car, navigate }) {
   const [liked, setLiked] = useState(false);
 
   return (
-    <div
+    <Card
+      as="button"
+      interactive
       onClick={() => navigate("/explore/repair/brand-search")}
-      style={{
-        backgroundColor: "#FFFDF0",
-        borderRadius: 16,
-        padding: "12px 12px 14px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        cursor: "pointer",
-      }}
+      className="flex flex-col overflow-hidden p-0 text-left"
     >
-      <div
-        style={{
-          backgroundColor: "#f9f6e8",
-          borderRadius: 12,
-          height: 130,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          overflow: "hidden",
-        }}
-      >
+      <div className="flex h-36 items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-4 sm:h-40 lg:h-44">
         <img
           src={car.img}
           alt={car.name}
-          style={{ maxWidth: "90%", maxHeight: "110px", objectFit: "contain" }}
-          onError={(e) => {
-            e.target.style.opacity = 0.2;
-          }}
+          className="max-h-full max-w-full object-contain transition duration-300 hover:scale-110"
+          onError={(e) => (e.currentTarget.style.opacity = 0.2)}
         />
       </div>
-
-      <div
-        style={{
-          fontWeight: 800,
-          fontSize: 13,
-          color: "#111",
-          letterSpacing: 0.3,
-        }}
-      >
-        {car.name}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <StarRating count={car.stars} />
-
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setLiked(!liked);
-          }}
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            padding: 0,
-          }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill={liked ? "#e53935" : "none"}
-            stroke={liked ? "#e53935" : "#bbb"}
-            strokeWidth="2"
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <p className="truncate text-sm font-bold tracking-wide text-gray-900">{car.name}</p>
+        <div className="mt-auto flex items-center justify-between">
+          <StarRating rating={car.stars} />
+          <span
+            role="button"
+            tabIndex={0}
+            aria-pressed={liked}
+            aria-label={liked ? "Remove from favorites" : "Save to favorites"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setLiked((v) => !v);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                setLiked((v) => !v);
+              }
+            }}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
+              liked
+                ? "border-red-200 bg-red-50 text-red-500"
+                : "border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-400"
+            }`}
           >
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
-        </button>
+            <Heart size={16} className={liked ? "fill-red-500" : ""} />
+          </span>
+        </div>
       </div>
-    </div>
+    </Card>
   );
-};
-
-const BrandItem = ({ brand, navigate }) => (
-  <div
-    onClick={() => navigate("/explore/repair/brand-search")}
-    style={{
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: 6,
-      flex: 1,
-      marginTop: 12,
-      marginBottom: 12,
-      cursor: "pointer",
-    }}
-  >
-    <img
-      src={brand.img}
-      alt={brand.name}
-      style={{
-        width: 68,
-        height: 68,
-        objectFit: "contain",
-      }}
-      onError={(e) => {
-        e.target.style.display = "none";
-        e.target.nextSibling.style.display = "block";
-      }}
-    />
-    <span style={{ display: "none", fontWeight: 700, fontSize: 12 }}>
-      {brand.name}
-    </span>
-  </div>
-);
+}
 
 export default function CarSearch() {
   const navigate = useNavigate();
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#fff",
-        display: "flex",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 430,
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <SearchBar />
+    <AppShell>
+      <Container className="pb-4 pt-6 lg:pt-8">
+        {/* ---- Page header ---- */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 sm:h-11 sm:w-11"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-black tracking-tight text-gray-900 sm:text-2xl lg:text-3xl">
+              Explore cars
+            </h1>
+            <p className="text-xs text-gray-500 sm:text-sm">
+              Browse models and pick your car to find the right care
+            </p>
+          </div>
+        </div>
 
-        <div
-          style={{
-            padding: "4px 16px 12px",
-            display: "flex",
-            gap: 8,
-            flexWrap: "wrap",
-          }}
-        >
+        {/* ---- Filter chips ---- */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           {filters.map((f) => (
-            <div
+            <button
               key={f}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                border: "1.5px solid #ccc",
-                borderRadius: 20,
-                padding: "4px 12px",
-                fontSize: 12,
-                color: "#333",
-                cursor: "pointer",
-              }}
+              type="button"
+              className="rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-medium text-gray-600 transition hover:border-[#00BFA5]/40 hover:text-[#00897B]"
             >
               {f}
-              <svg
-                viewBox="0 0 12 12"
-                width="10"
-                height="10"
-                fill="none"
-                stroke="#666"
-                strokeWidth="1.5"
-              >
-                <circle cx="6" cy="6" r="5" />
-                <path d="M4 4l4 4M8 4l-4 4" />
-              </svg>
-            </div>
+            </button>
           ))}
+          <span className="ml-auto flex items-center gap-2 text-sm font-medium text-gray-500">
+            <SlidersHorizontal size={16} /> Filters
+          </span>
         </div>
 
-        <div
-          style={{
-            padding: "4px 16px 12px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <h2
-            style={{
-              fontWeight: 800,
-              fontSize: 16,
-              letterSpacing: 0.5,
-              color: "#111",
-            }}
-          >
-            SEARCH RESULTS
-          </h2>
-
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <SortIcon />
-            <FilterIcon />
-          </div>
-        </div>
-
-        <div
-          style={{
-            padding: "0 16px",
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 14,
-          }}
-        >
-          {cars.map((car) => (
-            <CarCard key={car.id} car={car} navigate={navigate} />
-          ))}
-        </div>
-
-        <div style={{ padding: "28px 16px 18px" }}>
-          <h2
-            style={{
-              fontWeight: 800,
-              fontSize: 16,
-              letterSpacing: 0.5,
-              color: "#111",
-              marginBottom: 18,
-            }}
-          >
-            BRAND
-          </h2>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            {brands.map((b) => (
-              <BrandItem key={b.name} brand={b} navigate={navigate} />
+        {/* ---- Search results ---- */}
+        <section className="mt-10 lg:mt-12">
+          <SectionHeading title="Search results" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {cars.map((car) => (
+              <CarCard key={car.id} car={car} navigate={navigate} />
             ))}
           </div>
-        </div>
+        </section>
 
-        <div style={{ flex: 1 }} />
-        <BottomNav />
-      </div>
-    </div>
+        {/* ---- Browse by brand ---- */}
+        <section className="mt-10 lg:mt-12">
+          <SectionHeading title="Browse by brand" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {brands.map((b) => (
+              <button
+                key={b.name}
+                type="button"
+                onClick={() => navigate("/explore/repair/brand-search")}
+                className="group flex h-24 items-center justify-center rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[#00BFA5]/30 hover:shadow-md sm:h-28"
+              >
+                <img
+                  src={b.img}
+                  alt={b.name}
+                  className="max-h-full max-w-full object-contain transition group-hover:scale-110"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                    e.currentTarget.nextSibling.style.display = "block";
+                  }}
+                />
+                <span style={{ display: "none" }} className="text-sm font-bold text-gray-800">
+                  {b.name}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </Container>
+    </AppShell>
   );
 }

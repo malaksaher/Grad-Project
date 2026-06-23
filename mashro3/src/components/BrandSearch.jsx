@@ -1,6 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import BottomNav from "./BottomNav";
+import { ArrowLeft, ChevronRight } from "lucide-react";
+
+import AppShell, { Container } from "./ui/AppShell";
+import { Card } from "./ui/kit";
+
 import KiaEV6 from "../assets/kia-ev6-car.png";
 import KiaSeltos from "../assets/kia-seltos-car.png";
 import KiaSeltos2 from "../assets/kia-seltos-2-car.png";
@@ -24,174 +28,71 @@ const cars = [
   },
 ];
 
-const CarSection = ({ car, navigate }) => (
-  <div
-    onClick={() =>
-      navigate("/explore/repair/brand-search/car-details")
-    }
-    style={{ marginBottom: 8, cursor: "pointer" }}
-  >
-    <div style={{ padding: "0 20px 6px" }}>
-      <div
-        style={{
-          fontWeight: 800,
-          fontSize: 15,
-          color: "#111",
-          letterSpacing: 0.3,
-        }}
-      >
-        {car.name}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 4,
-          marginTop: 2,
-        }}
-      >
-        <span
-          style={{
-            fontSize: 11,
-            color: "#444",
-            letterSpacing: 0.5,
-          }}
-        >
-          VARIENTS
-        </span>
-
-        <svg
-          viewBox="0 0 16 16"
-          width="12"
-          height="12"
-          fill="none"
-          stroke="#444"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M4 8h8M9 5l3 3-3 3" />
-        </svg>
-      </div>
-    </div>
-
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        height: 190,
-        overflow: "visible",
-      }}
-    >
-      <img
-        src={car.img}
-        alt={car.name}
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "contain",
-          objectPosition: "center",
-        }}
-        onError={(e) => {
-          e.target.style.opacity = 0.15;
-        }}
-      />
-    </div>
-
-    <div
-      style={{
-        height: 1,
-        backgroundColor: "#f0f0f0",
-        margin: "8px 0 0",
-      }}
-    />
-  </div>
-);
-
 export default function BrandSearch() {
   const navigate = useNavigate();
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#fff",
-        display: "flex",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 430,
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div style={{ padding: "20px 20px 8px" }}>
+    <AppShell>
+      <Container className="pb-4 pt-6 lg:pt-8">
+        {/* ---- Page header: back + title ---- */}
+        <div className="flex items-center gap-3">
           <button
-            onClick={() =>
-              navigate("/explore/repair/car-search")
-            }
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: 0,
-              lineHeight: 0,
-            }}
+            type="button"
+            onClick={() => navigate("/explore/repair/car-search")}
+            aria-label="Go back"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 sm:h-11 sm:w-11"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="none"
-              stroke="#111"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M12 5l-7 7 7 7" />
-            </svg>
+            <ArrowLeft size={18} />
           </button>
-        </div>
-
-        <div
-          style={{
-            padding: "8px 20px 24px",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
+          <div className="min-w-0">
+            <h1 className="text-xl font-black tracking-tight text-gray-900 sm:text-2xl lg:text-3xl">
+              Choose your model
+            </h1>
+            <p className="mt-0.5 truncate text-xs text-gray-500 sm:text-sm">
+              Select a model to view details and find care
+            </p>
+          </div>
           <img
             src={KiaSlogan}
-            alt="KIA Slogan"
-            style={{
-              width: "100%",
-              maxWidth: 200,
-              height: 120,
-              objectFit: "contain",
-            }}
-            onError={(e) => {
-              e.target.style.opacity = 0.2;
-            }}
+            alt="KIA"
+            className="ml-auto hidden h-12 shrink-0 object-contain lg:block"
+            onError={(e) => (e.currentTarget.style.opacity = 0.2)}
           />
         </div>
 
-        <div style={{ flex: 1 }}>
+        {/* ---- Model grid ---- */}
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3">
           {cars.map((car) => (
-            <CarSection
+            <Card
               key={car.id}
-              car={car}
-              navigate={navigate}
-            />
+              as="button"
+              interactive
+              onClick={() => navigate("/explore/repair/brand-search/car-details")}
+              className="group flex flex-col overflow-hidden p-0 text-left"
+            >
+              <div className="flex h-44 items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-5 sm:h-48">
+                <img
+                  src={car.img}
+                  alt={car.name}
+                  className="max-h-full max-w-full object-contain transition duration-300 group-hover:scale-105"
+                  onError={(e) => (e.currentTarget.style.opacity = 0.15)}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 p-5">
+                <div className="min-w-0">
+                  <p className="truncate text-base font-extrabold text-gray-900">{car.name}</p>
+                  <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-gray-400">
+                    View variants
+                  </p>
+                </div>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#00BFA5]/10 text-[#00897B]">
+                  <ChevronRight size={18} />
+                </span>
+              </div>
+            </Card>
           ))}
         </div>
-
-        <div style={{ height: 24 }} />
-        <BottomNav />
-      </div>
-    </div>
+      </Container>
+    </AppShell>
   );
 }

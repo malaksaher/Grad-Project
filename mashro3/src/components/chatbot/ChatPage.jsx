@@ -1,6 +1,15 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Send, Bot, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
+import defaultAvatar from "../../assets/adham.png";
+
+/* Suggested prompts shown in the input bar */
+const suggestions = [
+  "My car won't start, just a clicking sound",
+  "There's white smoke from the exhaust",
+  "I need a car wash nearby",
+  "Brakes are squeaking — what could it be?",
+];
 
 export default function ChatPage() {
   const navigate = useNavigate();
@@ -57,65 +66,141 @@ export default function ChatPage() {
     }
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyDown = (e) => {
     if (e.key === "Enter") sendMessage();
   };
 
+  const handleSuggestion = (text) => {
+    if (loading) return;
+    setInput(text);
+  };
+
   return (
-    <div className="h-screen flex flex-col bg-gray-100">
-      <div className="flex items-center gap-3 p-4 bg-white shadow-sm">
-        <button onClick={() => navigate("/explore")} className="p-2 rounded-full hover:bg-gray-200">
-          <ArrowLeft size={20} />
-        </button>
-        <div className="w-10 h-10 rounded-full bg-blue-200 flex items-center justify-center">
-          🤖
-        </div>
-        <span className="font-semibold">CarCareX Assistant</span>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
-        {messages.map((msg, i) => (
-          msg.from === "bot" ? (
-            <div key={i} className="flex items-start gap-2">
-              <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center text-sm flex-shrink-0">🤖</div>
-              <div className="bg-gray-200 text-gray-800 px-4 py-2 rounded-2xl max-w-[75%]">{msg.text}</div>
-            </div>
-          ) : (
-            <div key={i} className="flex justify-end items-start gap-2">
-              <div className="bg-blue-700 text-white px-4 py-2 rounded-2xl max-w-[75%]">{msg.text}</div>
-              <img src={user?.image || "https://via.placeholder.com/32"} alt="User" className="w-8 h-8 rounded-full object-cover flex-shrink-0"/>
-            </div>
-          )
-        ))}
-        {loading && (
-          <div className="flex items-start gap-2">
-            <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center text-sm">🤖</div>
-            <div className="bg-gray-200 text-gray-800 px-4 py-2 rounded-2xl">Thinking...</div>
-          </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
-
-      <div className="p-4 bg-white border-t">
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            placeholder="Describe your car problem..."
-            className="flex-1 px-4 py-2 rounded-full border outline-none focus:ring-2 focus:ring-blue-500"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyPress={handleKeyPress}
-            disabled={loading}
-          />
+    <div className="flex h-[100dvh] flex-col bg-gray-50">
+      {/* ===================== Sticky top bar ===================== */}
+      <header className="sticky top-0 z-10 border-b border-gray-100 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-5 lg:max-w-3xl">
           <button
-            onClick={sendMessage}
-            disabled={loading}
-            className="bg-blue-700 text-white px-4 py-2 rounded-full hover:bg-blue-800 transition disabled:opacity-50"
+            onClick={() => navigate("/explore")}
+            aria-label="Back"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100"
           >
-            ➤
+            <ArrowLeft size={20} />
           </button>
+
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#00BFA5] to-[#00897B] text-white shadow-sm sm:h-11 sm:w-11">
+            <Bot size={20} />
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-extrabold text-gray-900">CarCareX Assistant</p>
+            <p className="flex items-center gap-1.5 text-xs text-gray-500">
+              <span className="h-2 w-2 rounded-full bg-green-500" /> Online · AI diagnosis
+            </p>
+          </div>
+
+          <span className="hidden items-center gap-1.5 rounded-full bg-[#00BFA5]/10 px-3 py-1 text-xs font-semibold text-[#00897B] sm:flex">
+            <Sparkles size={13} /> Beta
+          </span>
+        </div>
+      </header>
+
+      {/* ===================== Scrollable messages ===================== */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-2xl space-y-4 px-4 py-6 sm:px-5 lg:max-w-3xl">
+          {messages.map((msg, i) => (
+            <MessageBubble key={i} from={msg.from} text={msg.text} userImage={user?.image} />
+          ))}
+
+          {loading && (
+            <div className="flex items-start gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#00BFA5] to-[#00897B] text-white">
+                <Bot size={16} />
+              </span>
+              <div className="min-w-0 max-w-[78%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-2.5 text-sm leading-relaxed text-gray-500 italic">
+                Thinking...
+              </div>
+            </div>
+          )}
+
+          <div ref={bottomRef} />
         </div>
       </div>
+
+      {/* ===================== Sticky bottom input ===================== */}
+      <div className="sticky bottom-0 border-t border-gray-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto w-full max-w-2xl px-4 py-3 sm:px-5 lg:max-w-3xl">
+          {/* Suggestion chips */}
+          <div className="mb-3 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-x-visible sm:pb-0">
+            {suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => handleSuggestion(s)}
+                disabled={loading}
+                className="shrink-0 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-[#00BFA5]/40 hover:bg-[#00BFA5]/5 hover:text-[#00897B] disabled:opacity-50"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          {/* Input bar */}
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(e) => { e.preventDefault(); sendMessage(); }}
+          >
+            <input
+              type="text"
+              placeholder="Describe your car's problem…"
+              className="min-w-0 flex-1 rounded-full border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-[#00BFA5] focus:ring-2 focus:ring-[#00BFA5]/20 sm:py-3 disabled:opacity-50"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              disabled={loading}
+            />
+            <button
+              type="submit"
+              aria-label="Send"
+              disabled={loading}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#00BFA5] to-[#00897B] text-white shadow-sm transition hover:brightness-105 disabled:opacity-50 sm:h-12 sm:w-12"
+            >
+              <Send size={18} />
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------- Single message bubble ----------------------- */
+function MessageBubble({ from, text, userImage }) {
+  const isBot = from === "bot";
+
+  if (isBot) {
+    return (
+      <div className="flex items-start gap-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#00BFA5] to-[#00897B] text-white">
+          <Bot size={16} />
+        </span>
+        <div className="min-w-0 max-w-[78%] break-words rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-2.5 text-sm leading-relaxed text-gray-800">
+          {text}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-start justify-end gap-2.5">
+      <div className="min-w-0 max-w-[78%] break-words rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#00BFA5] to-[#00897B] px-4 py-2.5 text-sm leading-relaxed text-white shadow-sm">
+        {text}
+      </div>
+      <img
+        src={userImage || defaultAvatar}
+        alt=""
+        className="h-8 w-8 shrink-0 rounded-full object-cover"
+      />
     </div>
   );
 }

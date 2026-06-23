@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   updateUserProfile,
@@ -9,7 +9,6 @@ import {
   addAddress,
 } from "../api";
 import {
-  ArrowLeft,
   Heart,
   Headphones,
   User,
@@ -19,6 +18,8 @@ import {
   Info,
   Share2,
   LogOut,
+  MessageCircle,
+  Camera,
   Car,
   Plus,
   Trash2,
@@ -26,6 +27,10 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+
+import AppShell, { Container } from "./ui/AppShell";
+import { Card, Button, Badge, SectionHeading } from "./ui/kit";
+import defaultAvatar from "../assets/madian.png";
 
 const API_BASE = "http://localhost:5000/api";
 
@@ -63,9 +68,10 @@ const Profile = () => {
   const fetchCars = async (userId) => {
     try {
       const r = await getCars(userId);
-      setCars(r.data);
+      setCars(r.data || []);
     } catch (e) {
       console.error(e);
+      setCars([]);
     }
   };
 
@@ -96,9 +102,10 @@ const Profile = () => {
   const fetchAddresses = async (userId) => {
     try {
       const r = await getAddresses(userId);
-      setAddresses(r.data);
+      setAddresses(r.data || []);
     } catch (e) {
       console.error(e);
+      setAddresses([]);
     }
   };
 
@@ -197,6 +204,11 @@ const Profile = () => {
     reader.readAsDataURL(file);
   };
 
+  const openFilePicker = () => {
+    if (loading) return;
+    fileInputRef.current?.click();
+  };
+
   const saveLanguage = (lang) => {
     setLanguage(lang);
     localStorage.setItem("language", lang);
@@ -207,66 +219,121 @@ const Profile = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gray-100 flex justify-center">
-      <div className="w-full max-w-md bg-white shadow-md">
-        <div className="bg-teal-500 h-40 rounded-b-3xl relative flex items-start p-4">
-          <button onClick={() => navigate("/explore")} className="text-white cursor-pointer">
-            <ArrowLeft />
-          </button>
-          <div className="absolute left-1/2 transform -translate-x-1/2 top-20">
-            <img
-              src={user.image || "https://via.placeholder.com/100"}
-              alt="profile"
-              className={`w-28 h-28 rounded-full border-4 border-white object-cover shadow-md ${loading ? "opacity-50" : ""}`}
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading}
-              className="absolute inset-x-0 bottom-0 mx-auto mt-24 bg-white/95 text-xs text-teal-600 px-2 py-1 rounded-full font-semibold border border-teal-200"
-            >
-              {loading ? "Uploading..." : (user.image ? "Change Photo" : "Upload Photo")}
-            </button>
-            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+    <AppShell>
+      <Container className="pb-4 pt-6 lg:pt-8">
+        {/* ---- Identity card (cover + avatar + actions) ---- */}
+        <Card className="overflow-hidden p-0">
+          <div className="relative h-28 bg-gradient-to-r from-[#00BFA5] to-[#00897B] sm:h-32">
+            <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10" />
+            <div className="pointer-events-none absolute -bottom-16 left-20 h-36 w-36 rounded-full bg-white/5" />
           </div>
+
+          <div className="flex flex-col items-center gap-4 px-5 pb-6 text-center sm:flex-row sm:items-end sm:gap-6 sm:px-8 sm:pb-8 sm:text-left">
+            <div className="relative -mt-14 shrink-0 sm:-mt-16">
+              <img
+                src={user.image || defaultAvatar}
+                alt="profile"
+                className={`h-28 w-28 rounded-full border-4 border-white object-cover shadow-lg sm:h-32 sm:w-32 ${loading ? "opacity-50" : ""}`}
+              />
+              <button
+                onClick={openFilePicker}
+                disabled={loading}
+                aria-label={user.image ? "Change photo" : "Upload photo"}
+                className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full bg-[#00BFA5] text-white shadow-md transition hover:bg-[#00897B] disabled:opacity-60"
+              >
+                <Camera size={16} />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageUpload}
+              />
+            </div>
+
+            <div className="min-w-0 flex-1 sm:pb-2">
+              <h1 className="truncate text-xl font-black tracking-tight text-gray-900 sm:text-2xl lg:text-3xl">
+                {user.name || "User"}
+              </h1>
+              <p className="truncate text-sm text-gray-500">
+                {user.email || "No email available"}
+              </p>
+              {user.mobile && (
+                <Badge variant="teal" className="mt-2">
+                  {user.mobile}
+                </Badge>
+              )}
+              {loading && (
+                <p className="mt-1 text-xs font-semibold text-[#00897B]">Uploading...</p>
+              )}
+            </div>
+
+            <Button
+              variant="outline"
+              size="md"
+              onClick={handleLogout}
+              className="w-full shrink-0 sm:w-auto"
+            >
+              <LogOut size={16} /> Log out
+            </Button>
+          </div>
+        </Card>
+
+        {/* ---- Quick tiles ---- */}
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          <Card
+            as="button"
+            interactive
+            onClick={() => navigate("/favorite")}
+            className="flex items-center gap-3 p-4 text-left sm:p-5"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#00BFA5]/10 text-[#00BFA5]">
+              <Heart size={22} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[15px] font-bold text-gray-900">Favorite</p>
+              <p className="truncate text-xs text-gray-500">Saved centers</p>
+            </div>
+          </Card>
+
+          <Card
+            as="button"
+            interactive
+            onClick={() => navigate("/chat")}
+            className="flex items-center gap-3 p-4 text-left sm:p-5"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#00BFA5]/10 text-[#00BFA5]">
+              <Headphones size={22} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[15px] font-bold text-gray-900">Support</p>
+              <p className="truncate text-xs text-gray-500">Chat with assistant</p>
+            </div>
+          </Card>
         </div>
 
-        <div className="mt-16 px-6 pb-6">
-          <h2 className="text-center text-lg font-semibold">
-            Hey! <span className="text-teal-500">{user.name || "User"}</span>, Good Morning
-          </h2>
-          <p className="text-center text-sm text-gray-600 mt-2">{user.email}</p>
-
-          <div className="flex justify-center gap-8 mt-6">
-            <div className="flex flex-col items-center cursor-pointer" onClick={() => navigate("/favorites") }>
-              <div className="bg-teal-500 p-4 rounded-xl shadow"><Heart className="text-white" /></div>
-              <span className="text-sm mt-2">Favorite</span>
-            </div>
-            <div className="flex flex-col items-center cursor-pointer" onClick={() => navigate("/chat") }>
-              <div className="bg-teal-500 p-4 rounded-xl shadow"><Headphones className="text-white" /></div>
-              <span className="text-sm mt-2">Support</span>
-            </div>
-          </div>
-
-          <div className="mt-8">
-            <div className="flex justify-between items-center mb-3">
-              <p className="text-gray-400 text-xs font-semibold uppercase">Your Cars</p>
-              <button onClick={() => setShowAddCar(!showAddCar)} className="text-teal-500 text-xs flex items-center gap-1 font-semibold">
-                <Plus size={14} /> Add Car
-              </button>
-            </div>
+        {/* ---- Your Cars ---- */}
+        <section className="mt-10 lg:mt-12">
+          <SectionHeading
+            title="Your Cars"
+            actionLabel={showAddCar ? "Close" : "Add Car"}
+            onAction={() => setShowAddCar(!showAddCar)}
+          />
+          <Card className="p-5 sm:p-6">
             {showAddCar && (
-              <div className="bg-gray-50 p-4 rounded-xl mb-4 space-y-3 border border-gray-200">
+              <div className="mb-4 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
                 <input
                   type="text"
                   placeholder="Brand (e.g. Toyota)"
-                  className="w-full p-2 text-sm rounded-lg border border-gray-300 outline-none"
+                  className="w-full rounded-lg border border-gray-300 p-2 text-sm outline-none"
                   value={newCar.brand}
                   onChange={(e) => setNewCar({ ...newCar, brand: e.target.value })}
                 />
                 <input
                   type="text"
                   placeholder="Model (e.g. Corolla)"
-                  className="w-full p-2 text-sm rounded-lg border border-gray-300 outline-none"
+                  className="w-full rounded-lg border border-gray-300 p-2 text-sm outline-none"
                   value={newCar.model}
                   onChange={(e) => setNewCar({ ...newCar, model: e.target.value })}
                 />
@@ -274,62 +341,128 @@ const Profile = () => {
                   <input
                     type="number"
                     placeholder="Year"
-                    className="w-1/2 p-2 text-sm rounded-lg border border-gray-300 outline-none"
+                    className="w-1/2 rounded-lg border border-gray-300 p-2 text-sm outline-none"
                     value={newCar.year}
                     onChange={(e) => setNewCar({ ...newCar, year: e.target.value })}
                   />
                   <input
                     type="text"
                     placeholder="Plate No."
-                    className="w-1/2 p-2 text-sm rounded-lg border border-gray-300 outline-none"
+                    className="w-1/2 rounded-lg border border-gray-300 p-2 text-sm outline-none"
                     value={newCar.plate_number}
                     onChange={(e) => setNewCar({ ...newCar, plate_number: e.target.value })}
                   />
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={handleAddCar} className="flex-1 bg-teal-500 text-white py-2 rounded-lg text-sm font-semibold">Save Car</button>
-                  <button onClick={() => setShowAddCar(false)} className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-semibold">Cancel</button>
+                  <button
+                    onClick={handleAddCar}
+                    className="flex-1 rounded-lg bg-[#00BFA5] py-2 text-sm font-semibold text-white transition hover:bg-[#00897B]"
+                  >
+                    Save Car
+                  </button>
+                  <button
+                    onClick={() => setShowAddCar(false)}
+                    className="flex-1 rounded-lg bg-gray-200 py-2 text-sm font-semibold text-gray-700"
+                  >
+                    Cancel
+                  </button>
                 </div>
               </div>
             )}
-            <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {cars.length === 0 ? (
-                <p className="text-xs text-gray-400 italic">No cars added yet.</p>
-              ) : cars.map((car) => (
-                <div key={car.id} className="flex items-center gap-4 bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                  <div className="bg-teal-50 p-2 rounded-lg text-teal-600"><Car size={20} /></div>
-                  <div className="flex-1">
-                    <h4 className="text-sm font-semibold">{car.brand} {car.model}</h4>
-                    <p className="text-[10px] text-gray-500">{car.year} • {car.plate_number}</p>
+                <p className="text-sm italic text-gray-400">No cars added yet.</p>
+              ) : (
+                cars.map((car) => (
+                  <div
+                    key={car.id}
+                    className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-3 shadow-sm"
+                  >
+                    <div className="rounded-lg bg-[#00BFA5]/10 p-2 text-[#00897B]">
+                      <Car size={20} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="truncate text-sm font-semibold text-gray-900">
+                        {car.brand} {car.model}
+                      </h4>
+                      <p className="truncate text-[10px] text-gray-500">
+                        {car.year} • {car.plate_number}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteCar(car.id)}
+                      className="text-gray-400 transition hover:text-red-500"
+                      aria-label="Remove car"
+                    >
+                      <Trash2 size={16} />
+                    </button>
                   </div>
-                  <button onClick={() => handleDeleteCar(car.id)} className="text-gray-400 hover:text-red-500 transition">
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
+                ))
+              )}
             </div>
-          </div>
+          </Card>
+        </section>
 
-          <div className="mt-8">
-            <p className="text-gray-400 text-xs font-semibold">YOUR INFORMATION</p>
-            <div className="mt-3 space-y-4">
-              <MenuItem icon={<User />} text="Profile" onClick={() => alert(`Name: ${user.name}\nEmail: ${user.email}\nMobile: ${user.mobile}`)} />
-              <MenuItem icon={<MapPin />} text="Address Book" onClick={() => openModal("addresses")} />
-            </div>
-          </div>
+        {/* ---- Settings ---- */}
+        <section className="mt-10 lg:mt-12">
+          <SectionHeading title="Settings" />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card className="p-5 sm:p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                Your information
+              </p>
+              <div className="mt-3 divide-y divide-gray-100">
+                <MenuItem
+                  icon={<User size={18} />}
+                  text="Profile"
+                  onClick={() =>
+                    alert(`Name: ${user.name}\nEmail: ${user.email}\nMobile: ${user.mobile}`)
+                  }
+                />
+                <MenuItem
+                  icon={<MapPin size={18} />}
+                  text="Address Book"
+                  onClick={() => openModal("addresses")}
+                />
+              </div>
+            </Card>
 
-          <div className="mt-6">
-            <p className="text-gray-400 text-xs font-semibold">OTHER INFORMATION</p>
-            <div className="mt-3 space-y-4">
-              <MenuItem icon={<Languages />} text="Language Selection" onClick={() => openModal("language")} />
-              <MenuItem icon={<Bell />} text="Notification Preferences" onClick={() => openModal("notifications")} />
-              <MenuItem icon={<Info />} text="About Us" onClick={() => openModal("about")} />
-              <MenuItem icon={<Share2 />} text="Referral" onClick={() => openModal("referral")} />
-              <MenuItem icon={<LogOut />} text="Log out" onClick={handleLogout} />
-            </div>
+            <Card className="p-5 sm:p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                Other information
+              </p>
+              <div className="mt-3 divide-y divide-gray-100">
+                <MenuItem
+                  icon={<Languages size={18} />}
+                  text="Language Selection"
+                  onClick={() => openModal("language")}
+                />
+                <MenuItem
+                  icon={<Bell size={18} />}
+                  text="Notification Preferences"
+                  onClick={() => openModal("notifications")}
+                />
+                <MenuItem
+                  icon={<Info size={18} />}
+                  text="About Us"
+                  onClick={() => openModal("about")}
+                />
+                <MenuItem
+                  icon={<Share2 size={18} />}
+                  text="Referral"
+                  onClick={() => openModal("referral")}
+                />
+                <MenuItem
+                  icon={<MessageCircle size={18} />}
+                  text="Chat with Assistant"
+                  onClick={() => navigate("/chat")}
+                />
+                <MenuItem icon={<LogOut size={18} />} text="Log out" onClick={handleLogout} />
+              </div>
+            </Card>
           </div>
-        </div>
-      </div>
+        </section>
+      </Container>
 
       {activeModal === "notifications" && (
         <Modal title="Notification Preferences" onClose={() => setActiveModal(null)}>
@@ -464,7 +597,7 @@ const Profile = () => {
           </div>
         </Modal>
       )}
-    </div>
+    </AppShell>
   );
 };
 
@@ -481,10 +614,16 @@ const Modal = ({ title, onClose, children }) => (
 );
 
 const MenuItem = ({ icon, text, onClick }) => (
-  <div onClick={onClick} className="flex items-center gap-4 cursor-pointer hover:bg-gray-100 p-2 rounded-lg transition">
-    <div className="text-gray-700">{icon}</div>
-    <span className="text-sm font-medium">{text}</span>
-  </div>
+  <button
+    type="button"
+    onClick={onClick}
+    className="flex w-full items-center gap-4 py-3 text-left transition hover:text-[#00897B]"
+  >
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
+      {icon}
+    </span>
+    <span className="min-w-0 truncate text-sm font-semibold text-gray-800">{text}</span>
+  </button>
 );
 
 export default Profile;

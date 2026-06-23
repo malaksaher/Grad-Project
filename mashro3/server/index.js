@@ -16,7 +16,6 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 const PORT = process.env.PORT || 5000;
 
-<<<<<<< HEAD
 // ─── MIDDLEWARE ───────────────────────────────────────────────
 // This is the "wristband checker" — put it in front of any route
 // that requires the user to be logged in
@@ -313,83 +312,13 @@ app.get("/api/gas-stations", async (req, res) => {
       lat:     place.lat,
       lng:     place.lon,
       address: place.tags?.["addr:street"] || "No address",
-=======
-// Get gas stations in Alexandria
-app.get("/api/gas-stations", async (req, res) => {
-  try {
-    console.log("incoming /api/gas-stations query:", req.query);
-    const lat = parseFloat(req.query.lat) || 30.0444;
-    const lng = parseFloat(req.query.lng) || 31.2357;
-
-    const apiKey = process.env.GOOGLE_API_KEY;
-    if (!apiKey) {
-      return res.status(500).json({ error: "Google API key not configured" });
-    }
-
-    // Use Google Places API (New)
-    const url = `https://places.googleapis.com/v1/places:searchNearby`;
-
-    const response = await axios.post(
-      url,
-      {
-        includedTypes: ["gas_station"],
-        locationRestriction: {
-          circle: {
-            center: {
-              latitude: lat,
-              longitude: lng,
-            },
-            radius: 5000.0,
-          },
-        },
-        maxResultCount: 20,
-      },
-      {
-        headers: {
-          "Content-Type": "application/json",
-          "X-Goog-Api-Key": apiKey,
-          "X-Goog-FieldMask":
-            "places.id,places.displayName,places.location,places.formattedAddress,places.rating,places.photos",
-        },
-      },
-    );
-
-    const places = response.data.places || [];
-
-    const stations = places.map((place) => ({
-      id: place.id,
-      name: place.displayName?.text || "Gas Station",
-      address: place.formattedAddress || "No address",
-      rating: place.rating || 3,
-      lat: place.location?.latitude,
-      lng: place.location?.longitude,
-      image:
-        place.photos && place.photos[0]
-          ? `https://places.googleapis.com/v1/${place.photos[0].name}/media?maxHeightPx=400&key=${apiKey}`
-          : "https://via.placeholder.com/100",
->>>>>>> 1bafe5304387cb9b3feced1ff95be32f015f4583
     }));
     if (!stations.length) {
-<<<<<<< HEAD
       return res.json([{ id: "demo-1", name: "Fallback Gas Station", lat: 31.2001, lng: 29.9187, address: "No address" }]);
-=======
-      return res.json([
-        {
-          id: "demo-1",
-          name: "Fallback Gas Station",
-          address: "1 Main Street",
-          rating: 4,
-          image: "https://via.placeholder.com/100",
-        },
-      ]);
->>>>>>> 1bafe5304387cb9b3feced1ff95be32f015f4583
     }
     res.json(stations);
   } catch (err) {
-<<<<<<< HEAD
-=======
     console.error("Gas stations API error:", err.response?.data || err.message);
->>>>>>> 1bafe5304387cb9b3feced1ff95be32f015f4583
     res.status(500).json({ error: "Failed to fetch gas stations" });
   }
 });

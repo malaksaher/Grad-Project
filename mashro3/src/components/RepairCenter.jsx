@@ -1,422 +1,201 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import BottomNav from "./BottomNav";
+import {
+  ArrowLeft,
+  Phone,
+  Navigation,
+  Heart,
+  MessageSquareText,
+  MapPin,
+  Clock,
+  Wrench,
+  Star,
+} from "lucide-react";
+import AppShell, { Container } from "./ui/AppShell";
+import { Card, Button, Badge, StarRating } from "./ui/kit";
 import Center from "../assets/center.png";
 import KiaRed from "../assets/kia-red-front.png";
 import User1 from "../assets/madian.png";
 import User2 from "../assets/adham.png";
 
-const Blobs = () => (
-  <div
-    style={{
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      height: 150,
-      zIndex: 0,
-      overflow: "hidden",
-      pointerEvents: "none",
-    }}
-  >
-    <div
-      style={{
-        position: "absolute",
-        top: -40,
-        left: -60,
-        width: 300,
-        height: 190,
-        borderRadius: "50%",
-        backgroundColor: "#F5C842",
-        opacity: 0.9,
-      }}
-    />
-    <div
-      style={{
-        position: "absolute",
-        top: -40,
-        right: -60,
-        width: 250,
-        height: 190,
-        borderRadius: "50%",
-        backgroundColor: "#00BFA5",
-        opacity: 0.9,
-      }}
-    />
-  </div>
-);
-
-const StarRating = ({ rating = 4, total = 5, size = 14 }) => (
-  <div style={{ display: "flex", gap: 2 }}>
-    {Array.from({ length: total }, (_, i) => (
-      <svg key={i} viewBox="0 0 16 16" width={size} height={size}>
-        <polygon
-          points="8,1 10,6 15,6 11,9.5 12.5,15 8,12 3.5,15 5,9.5 1,6 6,6"
-          fill={i < rating ? "#F5C842" : "#e0e0e0"}
-        />
-      </svg>
-    ))}
-  </div>
-);
-
-
-const ShopHeader = ({ onBack }) => (
-  <>
-    {/* Back Arrow */}
-    <div style={{ padding: "20px 20px 8px", position: "relative", zIndex: 1 }}>
-      <button
-        onClick={onBack}
-        style={{
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          padding: 0,
-          lineHeight: 0,
-        }}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="24"
-          height="24"
-          fill="none"
-          stroke="#111"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M19 12H5M12 5l-7 7 7 7" />
-        </svg>
-      </button>
-    </div>
-
-    <div
-      style={{
-        margin: "0 16px",
-        borderRadius: 16,
-        overflow: "hidden",
-        height: 220,
-        position: "relative",
-        zIndex: 1,
-      }}
-    >
-      <img
-        src={Center}
-        alt="Mark EV Motors"
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        onError={(e) => {
-          e.target.style.backgroundColor = "#ddd";
-          e.target.style.opacity = 0;
-        }}
-      />
-    </div>
-
-    <div
-      style={{
-        padding: "14px 20px 0",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "flex-start",
-      }}
-    >
-      <div>
-        <div style={{ fontWeight: 800, fontSize: 15, color: "#111" }}>
-          MARK EV MOTORS
-        </div>
-        <div
-          style={{
-            fontSize: 12,
-            color: "#666",
-            marginTop: 4,
-            lineHeight: 1.5,
-          }}
-        >
-          5th elnasr, smouha
-          <br />
-          alexandria, Egypt
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-end",
-          gap: 10,
-        }}
-      >
-        <StarRating rating={4} />
-
-        <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-          {/* Heart */}
-          <svg
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="#555"
-            strokeWidth="2"
-          >
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
-
-          <svg viewBox="0 0 24 28" width="20" height="24" fill="none">
-            <path
-              d="M12 0C7.13 0 3 4.13 3 9c0 6.75 9 19 9 19s9-12.25 9-19c0-4.87-4.13-9-9-9z"
-              fill="#F5C842"
-            />
-            <circle cx="12" cy="9" r="3.2" fill="#fff" />
-          </svg>
-
-          {/* Phone */}
-          <svg
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="#555"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3.08 4.18 2 2 0 0 1 5.09 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.97.72 2.9a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.18-1.18a2 2 0 0 1 2.11-.45c.93.35 1.9.59 2.9.72A2 2 0 0 1 22 16.92z" />
-          </svg>
-        </div>
-      </div>
-    </div>
-  </>
-);
-
-const TealButton = ({ children, onClick }) => (
-  <button
-    onClick={onClick}
-    style={{
-      backgroundColor: "#00BFA5",
-      color: "#fff",
-      border: "none",
-      borderRadius: 20,
-      padding: "9px 18px",
-      fontSize: 12,
-      fontWeight: 600,
-      cursor: "pointer",
-      whiteSpace: "nowrap",
-      width: "100%",
-      textAlign: "center",
-    }}
-  >
-    {children}
-  </button>
-);
-
 const reviews = [
-  {
-    name: "Abdallah Madian",
-    date: "May 23, 2025",
-    rating: 4,
-    comment: "They Washed My car very good",
-    avatar: User1,
-  },
-  {
-    name: "Adham abbas",
-    date: "April 12, 2024",
-    rating: 4.5,
-    comment: "They were very helpful with me!",
-    avatar: User2,
-  },
+  { name: "Abdallah Madian", date: "May 23, 2025", rating: 4, comment: "They Washed My car very good", avatar: User1 },
+  { name: "Adham abbas", date: "April 12, 2024", rating: 4.5, comment: "They were very helpful with me!", avatar: User2 },
 ];
 
-const ReviewCard = ({ review }) => (
-  <div
-    style={{
-      border: "1px solid #e8e8e8",
-      borderRadius: 14,
-      padding: "14px 16px",
-      marginBottom: 12,
-    }}
-  >
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "flex-start",
-      }}
-    >
-      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-        <div
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: "50%",
-            overflow: "hidden",
-            backgroundColor: "#ddd",
-            flexShrink: 0,
-          }}
-        >
-          <img
-            src={review.avatar}
-            alt={review.name}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
-        </div>
-
-        <div>
-          <div style={{ fontWeight: 700, fontSize: 13 }}>{review.name}</div>
-          <div style={{ fontSize: 11, color: "#aaa", marginTop: 2 }}>
-            {review.date}
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-        <svg viewBox="0 0 16 16" width="14" height="14">
-          <polygon
-            points="8,1 10,6 15,6 11,9.5 12.5,15 8,12 3.5,15 5,9.5 1,6 6,6"
-            fill="#F5C842"
-          />
-        </svg>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>{review.rating}</span>
-      </div>
-    </div>
-
-    <div
-      style={{
-        fontSize: 12,
-        color: "#555",
-        marginTop: 10,
-        textAlign: "center",
-      }}
-    >
-      {review.comment}
-    </div>
-  </div>
-);
+const SHOP = {
+  name: "Mark EV Motors",
+  area: "5th El-Nasr, Smouha, Alexandria, Egypt",
+  rating: 4,
+  reviews: 320,
+  hours: "Open · 9 AM – 11 PM",
+  services: ["Mechanical", "Electrical", "Battery", "Car Wash"],
+  phone: "+20 100 123 4567",
+  description:
+    "We are a mobile workshop that travels to you. Instead of wasting your day at a repair shop, our certified technicians arrive at your location fully equipped to handle maintenance, repairs, and cleaning — saving you time, money, and hassle.",
+};
 
 export default function RepairCenter() {
   const navigate = useNavigate();
   const [showReviews, setShowReviews] = useState(false);
+  const [fav, setFav] = useState(false);
+
+  const backTo = () =>
+    navigate("/explore/repair/brand-search/car-details/select-repair-shop");
 
   const goBack = () => {
-    if (showReviews) {
-      setShowReviews(false);
-    } else {
-      navigate(
-        "/explore/repair/brand-search/car-details/select-repair-shop"
-      );
-    }
+    if (showReviews) setShowReviews(false);
+    else backTo();
   };
 
+  const callShop = () => window.open(`tel:${SHOP.phone.replace(/\s/g, "")}`);
+  const findOnMap = () => window.open("https://www.google.com/maps/search/Mark+EV+Motors+Smouha+Alexandria");
+
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#fff",
-        display: "flex",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 430,
-          display: "flex",
-          flexDirection: "column",
-          position: "relative",
-        }}
-      >
-        <Blobs />
+    <AppShell>
+      <Container className="pb-4 pt-6 lg:pt-8">
+        {/* ---- Page header: back button + title ---- */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={goBack}
+            aria-label="Go back"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 sm:h-11 sm:w-11"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <h1 className="min-w-0 truncate text-xl font-black tracking-tight text-gray-900 sm:text-2xl lg:text-3xl">
+            {showReviews ? "Reviews & ratings" : "Center profile"}
+          </h1>
+        </div>
 
-        <ShopHeader onBack={goBack} />
-
-        {!showReviews ? (
-          <>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                padding: "20px 16px 8px",
-                gap: 12,
-              }}
-            >
-              <div style={{ flex: 1 }}>
-                <img
-                  src={KiaRed}
-                  alt="KIA EV6"
-                  style={{
-                    width: "100%",
-                    objectFit: "contain",
-                    maxHeight: 140,
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                  width: 148,
-                }}
-              >
-                <TealButton>Request CallBack</TealButton>
-                <TealButton>Find on map</TealButton>
-                <TealButton onClick={() => setShowReviews(true)}>
-                  Show reviews
-                </TealButton>
+        {/* ---- Cover / hero ---- */}
+        <div className="mt-5 overflow-hidden rounded-3xl border border-gray-100 shadow-sm">
+          <div className="relative h-56 w-full sm:h-64 lg:h-80">
+            <img
+              src={Center}
+              alt={SHOP.name}
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#101826]/85 via-[#101826]/20 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 lg:p-8">
+              <div className="min-w-0 text-white">
+                <Badge variant="green" className="mb-2">{SHOP.hours}</Badge>
+                <h2 className="truncate text-xl font-black sm:text-2xl lg:text-3xl">{SHOP.name}</h2>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-white/85">
+                  <MapPin size={14} className="shrink-0" />
+                  <span className="truncate">{SHOP.area}</span>
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <StarRating rating={SHOP.rating} />
+                  <span className="text-sm font-semibold">{SHOP.rating}</span>
+                  <span className="text-sm text-white/70">({SHOP.reviews} reviews)</span>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <div style={{ padding: "16px 20px 0" }}>
-              <div
-                style={{
-                  fontWeight: 800,
-                  fontSize: 16,
-                  marginBottom: 10,
-                }}
-              >
-                Description
+        {/* ---- Body: details (left) + contact actions (right) ---- */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+          {/* Left column */}
+          <div className="min-w-0 space-y-6">
+            {/* About / description + services */}
+            <Card className="p-5 sm:p-6">
+              <h3 className="text-lg font-extrabold text-gray-900">About this center</h3>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">{SHOP.description}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {SHOP.services.map((s) => (
+                  <span
+                    key={s}
+                    className="flex items-center gap-1.5 rounded-full bg-[#00BFA5]/10 px-3 py-1 text-xs font-semibold text-[#00897B]"
+                  >
+                    <Wrench size={12} /> {s}
+                  </span>
+                ))}
               </div>
+            </Card>
 
-              <p
-                style={{
-                  fontSize: 13,
-                  color: "#555",
-                  lineHeight: 1.7,
-                  margin: 0,
-                  textAlign: "center",
-                }}
-              >
-                We are a mobile workshop that travels to you. Instead of
-                wasting your day at a repair shop, our certified technicians
-                arrive at your location fully equipped to handle maintenance,
-                repairs, and cleaning—saving you time, money, and hassle.
-              </p>
-            </div>
-          </>
-        ) : (
-          <>
             {/* Reviews */}
-            <div style={{ padding: "24px 20px 0" }}>
-              <h2
-                style={{
-                  fontWeight: 700,
-                  fontSize: 18,
-                  textAlign: "center",
-                  marginBottom: 20,
-                }}
-              >
-                Reviews & Rating
-              </h2>
+            <Card className="p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="min-w-0 truncate text-lg font-extrabold text-gray-900">Reviews &amp; ratings</h3>
+                <div className="flex shrink-0 items-center gap-2">
+                  <StarRating rating={SHOP.rating} />
+                  <span className="text-sm font-semibold text-gray-700">{SHOP.rating}</span>
+                </div>
+              </div>
 
-              {reviews.map((r, i) => (
-                <ReviewCard key={i} review={r} />
-              ))}
-            </div>
-          </>
-        )}
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {reviews.map((r, i) => (
+                  <div key={i} className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <img
+                          src={r.avatar}
+                          alt={r.name}
+                          className="h-11 w-11 shrink-0 rounded-full object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-gray-900">{r.name}</p>
+                          <p className="text-xs text-gray-400">{r.date}</p>
+                        </div>
+                      </div>
+                      <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-gray-700">
+                        <Star size={14} className="fill-[#F5C842] text-[#F5C842]" /> {r.rating}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm text-gray-600">{r.comment}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
 
-        <div style={{ flex: 1 }} />
-        <BottomNav />
-      </div>
-    </div>
+          {/* Right column: contact card */}
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <Card className="p-5 sm:p-6">
+              <div className="flex h-32 items-center justify-center rounded-2xl bg-gray-50 sm:h-36">
+                <img src={KiaRed} alt="" className="max-h-full max-w-full object-contain" />
+              </div>
+
+              <div className="mt-5 space-y-2.5">
+                <Button size="md" onClick={callShop} className="w-full">
+                  <Phone size={16} /> Call center
+                </Button>
+                <Button variant="outline" size="md" onClick={findOnMap} className="w-full">
+                  <Navigation size={16} /> Find on map
+                </Button>
+                <Button variant="outline" size="md" className="w-full">
+                  <MessageSquareText size={16} /> Request callback
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setFav((v) => !v)}
+                  aria-pressed={fav}
+                  className={`flex w-full items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-bold transition ${
+                    fav
+                      ? "border-red-200 bg-red-50 text-red-500"
+                      : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  <Heart size={16} className={fav ? "fill-red-500" : ""} />
+                  {fav ? "Saved" : "Save to favorites"}
+                </button>
+              </div>
+
+              <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600">
+                <p className="flex items-center gap-2">
+                  <Clock size={15} className="shrink-0 text-[#00BFA5]" /> {SHOP.hours}
+                </p>
+                <p className="flex items-center gap-2">
+                  <Phone size={15} className="shrink-0 text-[#00BFA5]" /> {SHOP.phone}
+                </p>
+              </div>
+            </Card>
+          </aside>
+        </div>
+      </Container>
+    </AppShell>
   );
 }
