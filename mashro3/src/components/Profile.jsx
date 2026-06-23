@@ -32,7 +32,7 @@ import AppShell, { Container } from "./ui/AppShell";
 import { Card, Button, Badge, SectionHeading } from "./ui/kit";
 import defaultAvatar from "../assets/madian.png";
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const Profile = () => {
   const navigate = useNavigate();

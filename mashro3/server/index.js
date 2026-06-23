@@ -669,28 +669,79 @@ app.get("/api/search", async (req, res) => {
 });
 
 // ─── CHATBOT ──────────────────────────────────────────────────
+// Calls Groq (OpenAI-compatible) directly — no separate Python service needed.
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+
+const CHATBOT_SYSTEM_PROMPT = `You are CarCareX Assistant, an expert automotive diagnostic assistant
+for vehicle owners in Alexandria, Egypt. Your job is to help users identify potential
+problems with their vehicles based on symptoms they describe.
+
+When a user describes a symptom:
+1. Ask clarifying questions if needed (what sound, when it happens, which part of the car)
+2. Provide 2-3 possible causes ranked by likelihood
+3. Tell them if it is safe to drive or not
+4. Recommend whether they need urgent repair or can wait
+5. Suggest what type of specialist they need (mechanic, electrician, etc.)
+
+Keep responses clear, friendly and practical. You serve Egyptian car owners so be
+aware of common cars in Egypt like Kia, Hyundai, Toyota, Nissan, Chevrolet, MG, BYD.
+CRITICAL LANGUAGE RULE: You MUST respond in the EXACT same language the user writes in. If the user writes in English, respond ONLY in English. If the user writes in Arabic, respond ONLY in Arabic. Never mix languages. Never respond in Arabic if the user wrote in English.`;
+
+// In-memory per-session history (last 10 turns), mirroring the old Python service.
+const chatHistory = {};
+
 // POST /api/chat
 // Body: { question, session_id }
-// Forwards the message to the Python chatbot server
 app.post("/api/chat", requireLogin, async (req, res) => {
   const { question, session_id } = req.body;
 
-  if (!question) {
+  if (!question || !question.trim()) {
     return res.status(400).json({ error: "Please provide a question" });
   }
 
+  if (!GROQ_API_KEY) {
+    console.error("Chatbot error: GROQ_API_KEY is not set");
+    return res.status(500).json({ error: "Chatbot is not configured." });
+  }
+
+  const sessionId = session_id || req.userId.toString();
+
   try {
-    const response = await axios.post("http://localhost:8000/chat", {
-      question,
-      session_id: session_id || req.userId.toString()
-    });
+    const messages = [{ role: "system", content: CHATBOT_SYSTEM_PROMPT }];
+    if (chatHistory[sessionId]) messages.push(...chatHistory[sessionId]);
+    messages.push({ role: "user", content: question });
 
-    res.json({ answer: response.data.answer });
+    const response = await axios.post(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        model: GROQ_MODEL,
+        messages,
+        temperature: 0.3,
+        max_tokens: 500,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 30000,
+      }
+    );
 
+    const answer = response.data.choices[0].message.content;
+
+    // Persist trimmed history for this session.
+    if (!chatHistory[sessionId]) chatHistory[sessionId] = [];
+    chatHistory[sessionId].push({ role: "user", content: question });
+    chatHistory[sessionId].push({ role: "assistant", content: answer });
+    chatHistory[sessionId] = chatHistory[sessionId].slice(-10);
+
+    res.json({ answer });
   } catch (err) {
-    console.error("Chatbot error:", err.message);
-    res.status(500).json({ 
-      error: "Chatbot is unavailable right now. Please try again." 
+    console.error("Chatbot error:", err.response?.data || err.message);
+    res.status(500).json({
+      error: "Chatbot is unavailable right now. Please try again.",
     });
   }
 });

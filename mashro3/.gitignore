@@ -10,3 +10,8 @@ yarn-error.log*
 .vite
 .vercel
 node_modules
+
+# DB data dumps contain user password hashes — keep them out of git.
+# (schema.sql is committed; the data dump stays local for cloud seeding.)
+server/carcarex_dump.sql
+server/carcarex_data.sql

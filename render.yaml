@@ -1,0 +1,31 @@
+# Render Blueprint — deploys the CarCareX Node backend as a free web service.
+# The Python chatbot is folded into this Node service (direct Groq call), so
+# only one backend service is needed.
+services:
+  - type: web
+    name: carcarex-backend
+    runtime: node
+    rootDir: mashro3/server
+    plan: free
+    buildCommand: npm install
+    startCommand: node index.js
+    healthCheckPath: /api/repair-shops
+    envVars:
+      - key: JWT_SECRET
+        sync: false        # set in Render dashboard (generate a strong random value)
+      - key: GROQ_API_KEY
+        sync: false        # set in Render dashboard (from console.groq.com)
+      - key: GROQ_MODEL
+        value: llama-3.1-8b-instant
+      - key: DB_HOST
+        sync: false        # from your managed MySQL provider
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_SSL
+        value: "true"      # managed MySQL requires TLS

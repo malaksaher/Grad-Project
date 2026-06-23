@@ -1,7 +1,11 @@
 {
   "rewrites": [
     {
-      "source": "(.*)",
+      "source": "/api/:path*",
+      "destination": "https://REPLACE_WITH_BACKEND_URL.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
